@@ -1,0 +1,35 @@
+# --- Gradle ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- Kotlin ---
+.kotlin/
+*.kotlin_module
+
+# --- Android / IntelliJ IDEA ---
+local.properties
+captures/
+.idea/
+*.iml
+*.ipr
+*.iws
+.externalNativeBuild/
+.cxx/
+
+# --- macOS ---
+.DS_Store
+
+# --- iOS / Xcode ---
+iosApp/iosApp.xcodeproj/xcuserdata/
+iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcuserstate
+Pods/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM/
+
+# --- Logs ---
+*.log
