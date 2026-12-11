@@ -14,12 +14,12 @@ kotlin {
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "ImsdkUI"
+            baseName = "ImsdkUICommon"
             isStatic = true
         }
     }
     android {
-        namespace = "com.qinxue.zz.snow.kmp.imsdk.ui"
+        namespace = "com.qinxue.zz.snow.kmp.imsdk.ui.common"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
