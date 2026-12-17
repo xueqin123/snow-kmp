@@ -9,8 +9,21 @@ import kotlinx.serialization.modules.polymorphic
 
 @Serializable
 data object ImsdkHomeRoute : NavKey
+
 @Serializable
 data object HomeRoute : NavKey
+
+/**
+ * 登录页面
+ */
+@Serializable
+data object LoginRoute : NavKey
+
+/**
+ * 注册页面
+ */
+@Serializable
+data object LoginRegisterRoute : NavKey
 
 //ios 需要显式
 val ImsdkUISerializersModule: SerializersModule = SerializersModule {
@@ -24,8 +37,16 @@ val HomeSerializersModule: SerializersModule = SerializersModule {
         subclass(HomeRoute::class, HomeRoute.serializer())
     }
 }
+val LoginScreenModule = SerializersModule {
+    polymorphic(NavKey::class) {
+        subclass(LoginRoute::class, LoginRoute.serializer())
+        subclass(LoginRegisterRoute::class, LoginRegisterRoute.serializer())
+    }
+}
 
 val IMNavConfig = SavedStateConfiguration {
-    serializersModule = HomeSerializersModule + ImsdkUISerializersModule
+    serializersModule = (HomeSerializersModule
+            + ImsdkUISerializersModule
+            + LoginScreenModule)
 }
 

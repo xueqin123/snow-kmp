@@ -1,4 +1,4 @@
-TEAM_ID=
+TEAM_ID=5BKK8358GX
 
 PRODUCT_NAME=snow-client-kmp
 PRODUCT_BUNDLE_IDENTIFIER=com.qinxue.zz.snow.kmp.app.snow-client-kmp$(TEAM_ID)

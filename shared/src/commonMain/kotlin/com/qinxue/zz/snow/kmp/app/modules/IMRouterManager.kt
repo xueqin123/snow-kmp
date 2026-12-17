@@ -6,7 +6,8 @@ import com.qinxue.zz.snow.kmp.imsdk.ui.common.moudle.RouteContext
 
 object IMRouterManager {
     val routerModules = mutableListOf<IMRouteAble>(
-        IMUIClient()
+        AppRouteModule(), //app
+        IMUIClient()      //uiSdk
     )
 
     fun collectPages(routeContext: RouteContext) {

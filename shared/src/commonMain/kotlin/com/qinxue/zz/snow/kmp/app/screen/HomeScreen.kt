@@ -1,4 +1,4 @@
-package com.qinxue.zz.snow.kmp.app
+package com.qinxue.zz.snow.kmp.app.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
