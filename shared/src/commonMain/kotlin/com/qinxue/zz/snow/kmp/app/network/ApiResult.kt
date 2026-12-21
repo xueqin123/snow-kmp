@@ -38,3 +38,12 @@ sealed interface ApiError {
     /** 未归类的异常。 */
     data class Unknown(val cause: Throwable? = null) : ApiError
 }
+
+fun ApiError.toErrorMessage(): String = when (this) {
+    is ApiError.Business -> "业务错误码 code:$code message:$msg"
+    is ApiError.Timeout -> "请求超时，请稍后重试"
+    is ApiError.Network -> "网络连接失败，请检查网络"
+    is ApiError.Http -> "服务异常（HTTP $statusCode）"
+    is ApiError.Serialization -> "数据解析失败，请稍后重试"
+    is ApiError.Unknown -> "登录失败，请稍后重试"
+}

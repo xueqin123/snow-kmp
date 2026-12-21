@@ -3,9 +3,9 @@ package com.qinxue.zz.snow.kmp.app.screen.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.qinxue.zz.snow.kmp.app.log.SnowAppLog
-import com.qinxue.zz.snow.kmp.app.network.ApiError
 import com.qinxue.zz.snow.kmp.app.network.ApiResult
 import com.qinxue.zz.snow.kmp.app.network.api.auth.AuthApi
+import com.qinxue.zz.snow.kmp.app.network.toErrorMessage
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -52,7 +52,7 @@ class LoginViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = result.error.toLoginMessage(),
+                            errorMessage = result.error.toErrorMessage(),
                         )
                     }
                 }
@@ -60,22 +60,3 @@ class LoginViewModel(
         }
     }
 }
-
-private fun ApiError.toLoginMessage(): String =
-    when (this) {
-        is ApiError.Business ->
-            when (code) {
-                10101 -> "密码不能为空"
-                10102 -> "账号不能为空"
-                10103 -> "账号不存在"
-                10104 -> "账号或密码错误"
-                10105 -> "账号已被禁用"
-                else -> msg ?: "登录失败（错误码 $code）"
-            }
-
-        is ApiError.Timeout -> "请求超时，请稍后重试"
-        is ApiError.Network -> "网络连接失败，请检查网络"
-        is ApiError.Http -> "服务异常（HTTP $statusCode）"
-        is ApiError.Serialization -> "数据解析失败，请稍后重试"
-        is ApiError.Unknown -> "登录失败，请稍后重试"
-    }
