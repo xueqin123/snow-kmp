@@ -35,7 +35,7 @@ kotlin {
             implementation(libs.compose.uiTooling)
         }
         commonMain.dependencies {
-            implementation(project(":imsdk"))
+            api(project(":imsdk"))
             implementation(project(":imsdkUICommon"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

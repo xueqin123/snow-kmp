@@ -1,5 +1,8 @@
 TEAM_ID=5BKK8358GX
 
+// SQLDelight 的 NativeSqliteDriver 使用系统 libsqlite3。
+OTHER_LDFLAGS = $(inherited) -lsqlite3
+
 PRODUCT_NAME=snow-client-kmp
 PRODUCT_BUNDLE_IDENTIFIER=com.qinxue.zz.snow.kmp.app.snow-client-kmp$(TEAM_ID)
 

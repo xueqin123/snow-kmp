@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.qinxue.zz.snow.kmp.imsdk.IMClient
+import com.qinxue.zz.snow.kmp.imsdk.SnowIMClient
 
 @Composable
 fun ImsdkHomeScreen(onBack: () -> Unit, ) {
@@ -29,10 +29,6 @@ fun ImsdkHomeScreen(onBack: () -> Unit, ) {
             Text(
                 text = "IMSdk UI Screen",
                 style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                text = IMClient().getStrFromIMClient(),
-                style = MaterialTheme.typography.bodyLarge,
             )
             Button(onClick = onBack) {
                 Text("Back to Shared")

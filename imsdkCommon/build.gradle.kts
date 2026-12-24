@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
+    alias(libs.plugins.wire)
 }
 
 kotlin {
@@ -13,6 +14,11 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ImsdkCommon"
             isStatic = true
+        }
+    }
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.wire.runtime)
         }
     }
     android {
@@ -26,5 +32,13 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
+    }
+}
+
+wire {
+    sourcePath {
+        srcDir("src/commonMain/kotlin/com/qinxue/zz/snow/kmp/imsdk/common/proto")
+    }
+    kotlin {
     }
 }

@@ -16,6 +16,9 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            // SQLDelight 的 NativeSqliteDriver 依赖系统 libsqlite3。
+            // shared 是最终被 Xcode 链接的静态 framework，因此需要把链接参数带上。
+            linkerOpts("-lsqlite3")
         }
     }
     android {
@@ -66,7 +69,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ktor.client.logging)
             implementation(libs.navigation3.ui)
-            implementation(project(":imsdkUI"))
+            api(project(":imsdkUI"))
             implementation(project(":imsdkUICommon"))
         }
         commonTest.dependencies {

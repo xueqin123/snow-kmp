@@ -1,0 +1,39 @@
+-- 与旧 Flutter 客户端 snow-imlib 的数据库表结构保持一致。
+-- 初始 schema 版本为 1，后续变更通过 migrations/*.sqm 升级。
+
+CREATE TABLE tb_conversation (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id TEXT NOT NULL UNIQUE,
+    type INTEGER,
+    uid_list TEXT,
+    group_id TEXT,
+    read_msg_id INTEGER,
+    last_id INTEGER,
+    last_uid TEXT,
+    last_type TEXT,
+    last_content TEXT,
+    last_time INTEGER,
+    time INTEGER
+);
+
+CREATE TABLE tb_message (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id INTEGER NOT NULL UNIQUE,
+    from_uid TEXT,
+    conversation_id TEXT,
+    message_type TEXT,
+    content TEXT,
+    time INTEGER,
+    status INTEGER,
+    read_status INTEGER
+);
+
+CREATE TABLE tb_group (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    group_id TEXT NOT NULL UNIQUE,
+    name TEXT,
+    portrait TEXT,
+    conversation_id TEXT NOT NULL UNIQUE,
+    update_dt TEXT,
+    status INTEGER
+);
