@@ -1,0 +1,104 @@
+-- 消息表查询，对应 Flutter 版本的 SnowIMMessageDao。
+
+insertIgnoreMessage:
+INSERT OR IGNORE INTO tb_message(
+    message_id,
+    from_uid,
+    conversation_id,
+    message_type,
+    content,
+    time,
+    status,
+    read_status
+)
+VALUES (
+    :messageId,
+    :fromUid,
+    :conversationId,
+    :messageType,
+    :content,
+    :time,
+    :status,
+    :readStatus
+);
+
+insertOrReplaceMessage:
+INSERT OR REPLACE INTO tb_message(
+    message_id,
+    from_uid,
+    conversation_id,
+    message_type,
+    content,
+    time,
+    status,
+    read_status
+)
+VALUES (
+    :messageId,
+    :fromUid,
+    :conversationId,
+    :messageType,
+    :content,
+    :time,
+    :status,
+    :readStatus
+);
+
+insertMessage:
+INSERT INTO tb_message(
+    message_id,
+    from_uid,
+    conversation_id,
+    message_type,
+    content,
+    time,
+    status,
+    read_status
+)
+VALUES (
+    :messageId,
+    :fromUid,
+    :conversationId,
+    :messageType,
+    :content,
+    :time,
+    :status,
+    :readStatus
+);
+
+updateMessageReadStatus:
+UPDATE tb_message
+SET read_status = :readStatus
+WHERE message_id IN :messageIds;
+
+updateSendMessage:
+UPDATE tb_message
+SET message_id = :messageId,
+    conversation_id = :conversationId,
+    status = :status
+WHERE message_id = :cid;
+
+selectUnreadMessageCount:
+SELECT COUNT(*) FROM tb_message
+WHERE conversation_id = :conversationId
+  AND read_status = :readStatus;
+
+selectTotalUnreadMessageCount:
+SELECT COUNT(*) FROM tb_message
+WHERE read_status = :readStatus;
+
+selectMessagesByConversation:
+SELECT * FROM tb_message
+WHERE conversation_id = :conversationId
+ORDER BY message_id ASC;
+
+selectMessagesByConversationBefore:
+SELECT * FROM tb_message
+WHERE conversation_id = :conversationId
+  AND message_id < :beginId
+ORDER BY message_id ASC;
+
+selectMessageByMessageId:
+SELECT * FROM tb_message
+WHERE message_id = :messageId
+LIMIT 1;

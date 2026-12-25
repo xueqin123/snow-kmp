@@ -27,10 +27,19 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
+        // 在 JVM 上运行 commonTest 里的 DAO 测试。
+        withHostTest {}
     }
     sourceSets {
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.sqldelight.sqlite.driver)
+        }
         commonMain.dependencies {
-            implementation(project(":imsdkCommon"))
+            // DAO 的入参 / 返回值直接使用 imsdkCommon 中的 proto 类型，需要暴露给调用方。
+            api(project(":imsdkCommon"))
             api(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines.extensions)
             implementation(libs.kotlinx.coroutines.core)

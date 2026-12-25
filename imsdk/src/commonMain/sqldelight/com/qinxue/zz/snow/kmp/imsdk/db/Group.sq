@@ -1,0 +1,29 @@
+-- 群组表查询，对应 Flutter 版本的 SnowIMGroupDao。
+
+insertOrReplaceGroup:
+INSERT OR REPLACE INTO tb_group(
+    group_id,
+    name,
+    portrait,
+    conversation_id,
+    status,
+    update_dt
+)
+VALUES (
+    :groupId,
+    :name,
+    :portrait,
+    :conversationId,
+    :status,
+    :updateDt
+);
+
+selectGroupByGroupId:
+SELECT * FROM tb_group
+WHERE group_id = :groupId
+LIMIT 1;
+
+selectGroupByConversationId:
+SELECT * FROM tb_group
+WHERE conversation_id = :conversationId
+LIMIT 1;

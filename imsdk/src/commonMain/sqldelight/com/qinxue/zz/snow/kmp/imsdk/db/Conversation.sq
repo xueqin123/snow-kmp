@@ -1,0 +1,44 @@
+-- 会话表查询，对应 Flutter 版本的 SnowIMConversationDao。
+
+insertOrReplaceConversation:
+INSERT OR REPLACE INTO tb_conversation(
+    conversation_id,
+    type,
+    uid_list,
+    group_id,
+    read_msg_id,
+    last_id,
+    last_uid,
+    last_type,
+    last_content,
+    last_time,
+    time
+)
+VALUES (
+    :conversationId,
+    :type,
+    :uidList,
+    :groupId,
+    :readMsgId,
+    :lastId,
+    :lastUid,
+    :lastType,
+    :lastContent,
+    :lastTime,
+    :time
+);
+
+selectAllConversations:
+SELECT * FROM tb_conversation
+ORDER BY last_time DESC;
+
+selectConversationByConversationId:
+SELECT * FROM tb_conversation
+WHERE conversation_id = :conversationId
+LIMIT 1;
+
+selectSingleConversationByTarget:
+SELECT * FROM tb_conversation
+WHERE type = :type
+  AND uid_list LIKE :uidListLike
+LIMIT 1;

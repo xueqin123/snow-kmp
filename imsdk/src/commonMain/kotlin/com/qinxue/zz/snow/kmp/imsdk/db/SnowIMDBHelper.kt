@@ -16,9 +16,13 @@ class SnowIMDBHelper(
     private val snowContext: SnowIMContext,
 ) {
 
+    private val databaseMap = mutableMapOf<String, SnowDatabase>()
+
     fun getDataBase(appid: String, uid: String): SnowDatabase {
         val databaseName = databaseName(appid, uid)
-        return SnowDatabase(snowContext.createDriver(databaseName))
+        return databaseMap.getOrPut(databaseName) {
+            SnowDatabase(snowContext.createDriver(databaseName))
+        }
     }
 
     private fun databaseName(appid: String, uid: String): String = "${appid}_${uid}_im.db"
