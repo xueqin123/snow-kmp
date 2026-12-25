@@ -10,7 +10,7 @@ interface SnowIMClient {
         }
     }
 
-    fun login()
+    suspend fun login(uid: String, token: String, appId: String)
 
     fun logOut()
 }

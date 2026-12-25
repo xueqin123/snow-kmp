@@ -8,12 +8,17 @@ import com.qinxue.zz.snow.kmp.imsdk.db.SnowIMDBHelper
 import com.qinxue.zz.snow.kmp.imsdk.db.entity.GroupDetail
 import com.qinxue.zz.snow.kmp.imsdk.db.entity.GroupEntity
 import com.qinxue.zz.snow.kmp.imsdk.message.Direction
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 internal class SnowIMDaoManagerTest {
 
@@ -23,16 +28,17 @@ internal class SnowIMDaoManagerTest {
     }
 
     @Test
-    fun initRegistersAllDaosAndUsesSelfUid() {
-        SnowIMDaoManager.init(createTestDatabase(), "me")
+    fun initRegistersAllDaosAndUsesSelfUid() = runTest {
+        val daoManager = SnowIMDaoManager()
+        daoManager.init(createTestDatabase(), "me", testDbDispatcher)
 
-        val conversationDao = SnowIMDaoManager.getDao<SnowIMConversationDao>()
-        val messageDao = SnowIMDaoManager.getDao<SnowIMMessageDao>()
-        val groupDao = SnowIMDaoManager.getDao<SnowIMGroupDao>()
+        val conversationDao = daoManager.getDao<SnowIMConversationDao>()
+        val messageDao = daoManager.getDao<SnowIMMessageDao>()
+        val groupDao = daoManager.getDao<SnowIMGroupDao>()
         assertNotNull(conversationDao)
         assertNotNull(messageDao)
         assertNotNull(groupDao)
-        assertSame(conversationDao, SnowIMDaoManager.getDao(SnowIMConversationDao::class))
+        assertSame(conversationDao, daoManager.getDao(SnowIMConversationDao::class))
 
         conversationDao.saveConversationList(
             listOf(ConversationInfo(conversationId = "c1", type = ConversationType.SINGLE, uidList = listOf("me", "other"))),
@@ -55,7 +61,7 @@ internal class SnowIMDaoManagerTest {
     }
 
     @Test
-    fun initByContextBuildsDatabaseNameFromAppidAndUid() {
+    fun initByContextBuildsDatabaseNameFromAppidAndUid() = runTest {
         val createdNames = mutableListOf<String>()
         val context = object : SnowIMContext {
             override fun createDriver(databaseName: String): SqlDriver {
@@ -64,11 +70,12 @@ internal class SnowIMDaoManagerTest {
             }
         }
 
-        SnowIMDaoManager.init(context, "appid", "me")
+        val daoManager = SnowIMDaoManager()
+        daoManager.init(context, "appid", "me", testDbDispatcher)
 
         assertEquals(listOf("appid_me_im.db"), createdNames)
-        SnowIMDaoManager.getDao<SnowIMMessageDao>().saveReceiveSnowMessage("c1", testMessageContent(1, uid = "me"))
-        assertEquals(Direction.SEND, SnowIMDaoManager.getDao<SnowIMMessageDao>().getCustomMessageByMessageId(1)?.direction)
+        daoManager.getDao<SnowIMMessageDao>().saveReceiveSnowMessage("c1", testMessageContent(1, uid = "me"))
+        assertEquals(Direction.SEND, daoManager.getDao<SnowIMMessageDao>().getCustomMessageByMessageId(1)?.direction)
     }
 
     @Test
@@ -89,5 +96,31 @@ internal class SnowIMDaoManagerTest {
         assertSame(first, second)
         assertNotSame(first, otherUser)
         assertEquals(2, createCount)
+    }
+
+    @Test
+    fun initByContextUsesContextDispatcherByDefault() = runTest {
+        val dispatcher = CountingDispatcher()
+        val context = object : SnowIMContext {
+            override val dbDispatcher: CoroutineDispatcher = dispatcher
+
+            override fun createDriver(databaseName: String): SqlDriver = createTestDriver()
+        }
+
+        val daoManager = SnowIMDaoManager()
+        daoManager.init(context, "appid", "me")
+        daoManager.getDao<SnowIMConversationDao>().getConversationAllList()
+
+        assertTrue(dispatcher.dispatchCount > 0)
+    }
+
+    private class CountingDispatcher : CoroutineDispatcher() {
+        var dispatchCount: Int = 0
+            private set
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            dispatchCount++
+            block.run()
+        }
     }
 }

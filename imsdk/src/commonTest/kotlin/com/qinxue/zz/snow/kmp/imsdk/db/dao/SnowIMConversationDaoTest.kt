@@ -3,6 +3,7 @@ package com.qinxue.zz.snow.kmp.imsdk.db.dao
 import com.qinxue.zz.snow.kmp.imsdk.common.message.ConversationInfo
 import com.qinxue.zz.snow.kmp.imsdk.common.message.ConversationType
 import com.qinxue.zz.snow.kmp.imsdk.common.message.MessageContent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -10,8 +11,8 @@ import kotlin.test.assertNull
 internal class SnowIMConversationDaoTest {
 
     @Test
-    fun saveAndQueryConversations() {
-        val dao = SnowIMConversationDao(createTestDatabase())
+    fun saveAndQueryConversations() = runTest {
+        val dao = SnowIMConversationDao(createTestDatabase(), testDbDispatcher)
         dao.saveConversationList(
             listOf(
                 ConversationInfo(
@@ -67,8 +68,8 @@ internal class SnowIMConversationDaoTest {
     }
 
     @Test
-    fun querySingleConversationByTargetOnlyMatchesSingleConversation() {
-        val dao = SnowIMConversationDao(createTestDatabase())
+    fun querySingleConversationByTargetOnlyMatchesSingleConversation() = runTest {
+        val dao = SnowIMConversationDao(createTestDatabase(), testDbDispatcher)
         dao.saveConversationList(
             listOf(
                 ConversationInfo(
@@ -91,8 +92,8 @@ internal class SnowIMConversationDaoTest {
     }
 
     @Test
-    fun saveConversationListReplacesExistingConversation() {
-        val dao = SnowIMConversationDao(createTestDatabase())
+    fun saveConversationListReplacesExistingConversation() = runTest {
+        val dao = SnowIMConversationDao(createTestDatabase(), testDbDispatcher)
         dao.saveConversationList(
             listOf(
                 ConversationInfo(
@@ -124,8 +125,8 @@ internal class SnowIMConversationDaoTest {
     }
 
     @Test
-    fun saveConversationWithoutLastContentUsesDefaults() {
-        val dao = SnowIMConversationDao(createTestDatabase())
+    fun saveConversationWithoutLastContentUsesDefaults() = runTest {
+        val dao = SnowIMConversationDao(createTestDatabase(), testDbDispatcher)
         dao.saveConversationList(
             listOf(
                 ConversationInfo(

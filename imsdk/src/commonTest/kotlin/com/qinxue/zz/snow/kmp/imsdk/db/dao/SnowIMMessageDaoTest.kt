@@ -4,6 +4,7 @@ import com.qinxue.zz.snow.kmp.imsdk.db.SnowDatabase
 import com.qinxue.zz.snow.kmp.imsdk.message.Direction
 import com.qinxue.zz.snow.kmp.imsdk.message.ReadStatus
 import com.qinxue.zz.snow.kmp.imsdk.message.SendStatus
+import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,9 +20,9 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun saveSnowMessageListMarksLatestMessagesUnread() {
+    fun saveSnowMessageListMarksLatestMessagesUnread() = runTest {
         val database = createTestDatabase()
-        val dao = SnowIMMessageDao(database, "me")
+        val dao = SnowIMMessageDao(database, "me", testDbDispatcher)
         // 故意乱序传入，DAO 内部按 id 倒序后再计算未读
         dao.saveSnowMessageList(
             "c1",
@@ -46,8 +47,8 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun saveSnowMessageListIgnoresExistingMessageId() {
-        val dao = SnowIMMessageDao(createTestDatabase())
+    fun saveSnowMessageListIgnoresExistingMessageId() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), dbDispatcher = testDbDispatcher)
         dao.saveSnowMessageList("c1", listOf(testMessageContent(1, content = "first")), 0)
         dao.saveSnowMessageList("c1", listOf(testMessageContent(1, content = "second")), 0)
 
@@ -56,9 +57,9 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun saveReceiveSnowMessageReplacesAndMarksUnread() {
+    fun saveReceiveSnowMessageReplacesAndMarksUnread() = runTest {
         val database = createTestDatabase()
-        val dao = SnowIMMessageDao(database, "me")
+        val dao = SnowIMMessageDao(database, "me", testDbDispatcher)
         dao.saveSnowMessageList("c1", listOf(testMessageContent(5, content = "history", uid = "me")), 0)
 
         dao.saveReceiveSnowMessage("c1", testMessageContent(5, content = "receive"))
@@ -72,9 +73,9 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun updateMessageReadStatusMarksOnlyGivenMessagesRead() {
+    fun updateMessageReadStatusMarksOnlyGivenMessagesRead() = runTest {
         val database = createTestDatabase()
-        val dao = SnowIMMessageDao(database)
+        val dao = SnowIMMessageDao(database, dbDispatcher = testDbDispatcher)
         dao.saveSnowMessageList(
             "c1",
             listOf(testMessageContent(1), testMessageContent(2), testMessageContent(3)),
@@ -95,8 +96,8 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun unreadCountsAreScopedByConversation() {
-        val dao = SnowIMMessageDao(createTestDatabase())
+    fun unreadCountsAreScopedByConversation() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), dbDispatcher = testDbDispatcher)
         dao.saveReceiveSnowMessage("c1", testMessageContent(1))
         dao.saveReceiveSnowMessage("c1", testMessageContent(2))
         dao.saveReceiveSnowMessage("c2", testMessageContent(3))
@@ -109,8 +110,8 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun getCustomMessageListFiltersByBeginIdAndOrdersAscending() {
-        val dao = SnowIMMessageDao(createTestDatabase())
+    fun getCustomMessageListFiltersByBeginIdAndOrdersAscending() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), dbDispatcher = testDbDispatcher)
         dao.saveSnowMessageList(
             "c1",
             listOf(testMessageContent(1), testMessageContent(2), testMessageContent(3), testMessageContent(4)),
@@ -125,9 +126,9 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun insertSendMessageEncodesContentAndUsesClientId() {
+    fun insertSendMessageEncodesContentAndUsesClientId() = runTest {
         val database = createTestDatabase()
-        val dao = SnowIMMessageDao(database, "me")
+        val dao = SnowIMMessageDao(database, "me", testDbDispatcher)
         val sending = TestMessage().apply {
             uid = "me"
             cid = 700
@@ -153,8 +154,8 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun updateSendMessageReplacesClientIdWithServerId() {
-        val dao = SnowIMMessageDao(createTestDatabase(), "me")
+    fun updateSendMessageReplacesClientIdWithServerId() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), "me", testDbDispatcher)
         val sending = TestMessage().apply {
             uid = "me"
             cid = 700
@@ -179,14 +180,14 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun getCustomMessageByMessageIdReturnsNullWhenMissing() {
-        val dao = SnowIMMessageDao(createTestDatabase())
+    fun getCustomMessageByMessageIdReturnsNullWhenMissing() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), dbDispatcher = testDbDispatcher)
         assertNull(dao.getCustomMessageByMessageId(404))
     }
 
     @Test
-    fun getCustomMessageByMessageIdFailsWhenMessageTypeIsNotRegistered() {
-        val dao = SnowIMMessageDao(createTestDatabase())
+    fun getCustomMessageByMessageIdFailsWhenMessageTypeIsNotRegistered() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), dbDispatcher = testDbDispatcher)
         dao.saveReceiveSnowMessage("c1", testMessageContent(1, type = "NotRegistered"))
 
         assertFailsWith<IllegalStateException> {
@@ -195,8 +196,8 @@ internal class SnowIMMessageDaoTest {
     }
 
     @Test
-    fun directionIsComputedFromSelfUid() {
-        val dao = SnowIMMessageDao(createTestDatabase(), "me")
+    fun directionIsComputedFromSelfUid() = runTest {
+        val dao = SnowIMMessageDao(createTestDatabase(), "me", testDbDispatcher)
         dao.saveReceiveSnowMessage("c1", testMessageContent(1, uid = "me"))
         dao.saveReceiveSnowMessage("c1", testMessageContent(2, uid = "other"))
 

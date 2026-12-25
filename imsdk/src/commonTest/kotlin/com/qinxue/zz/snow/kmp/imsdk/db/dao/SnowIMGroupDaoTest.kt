@@ -2,6 +2,7 @@ package com.qinxue.zz.snow.kmp.imsdk.db.dao
 
 import com.qinxue.zz.snow.kmp.imsdk.db.entity.GroupDetail
 import com.qinxue.zz.snow.kmp.imsdk.db.entity.GroupEntity
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -9,8 +10,8 @@ import kotlin.test.assertNull
 internal class SnowIMGroupDaoTest {
 
     @Test
-    fun saveAndQueryGroup() {
-        val dao = SnowIMGroupDao(createTestDatabase())
+    fun saveAndQueryGroup() = runTest {
+        val dao = SnowIMGroupDao(createTestDatabase(), testDbDispatcher)
         dao.saveGroupEntity(
             GroupEntity(
                 groupId = "g1",
@@ -40,8 +41,8 @@ internal class SnowIMGroupDaoTest {
     }
 
     @Test
-    fun saveGroupEntityReplacesExistingGroup() {
-        val dao = SnowIMGroupDao(createTestDatabase())
+    fun saveGroupEntityReplacesExistingGroup() = runTest {
+        val dao = SnowIMGroupDao(createTestDatabase(), testDbDispatcher)
         dao.saveGroupEntity(
             GroupEntity(
                 groupId = "g1",
