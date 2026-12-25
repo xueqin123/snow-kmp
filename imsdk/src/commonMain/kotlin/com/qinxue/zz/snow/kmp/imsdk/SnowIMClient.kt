@@ -1,16 +1,16 @@
 package com.qinxue.zz.snow.kmp.imsdk
 
-abstract class SnowIMClient(private val snowContext: SnowIMContext) {
+interface SnowIMClient {
     /**
      * 创建一个新im实例
      */
-    companion object{
-        fun createInstance(snowContext: SnowIMContext): SnowIMClient {
+    companion object {
+        fun create(snowContext: SnowIMContext): SnowIMClient {
             return SnowIMClientImp(snowContext)
         }
     }
 
-    abstract fun login()
+    fun login()
 
-    abstract fun logOut()
+    fun logOut()
 }

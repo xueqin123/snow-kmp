@@ -41,6 +41,6 @@ fun App(appContext: SnowAppContext) {
  */
 fun init(appContext: SnowAppContext) {
     SnowAppLog.i("App init")
-    val uiClient = SnowIMUIClient(appContext.getSnowIMUIContext())
+    val uiClient = SnowIMUIClient.create(appContext.getSnowIMUIContext())
 
 }
