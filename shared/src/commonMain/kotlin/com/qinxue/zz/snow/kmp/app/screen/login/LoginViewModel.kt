@@ -3,9 +3,9 @@ package com.qinxue.zz.snow.kmp.app.screen.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.qinxue.zz.snow.kmp.app.log.SnowAppLog
-import com.qinxue.zz.snow.kmp.app.network.ApiResult
+import com.qinxue.zz.snow.kmp.app.network.base.ApiResult
 import com.qinxue.zz.snow.kmp.app.network.api.auth.AuthApi
-import com.qinxue.zz.snow.kmp.app.network.toErrorMessage
+import com.qinxue.zz.snow.kmp.app.network.base.toErrorMessage
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -1,4 +1,4 @@
-package com.qinxue.zz.snow.kmp.app.network
+package com.qinxue.zz.snow.kmp.app.network.base
 
 /**
  * 网络请求的统一结果。

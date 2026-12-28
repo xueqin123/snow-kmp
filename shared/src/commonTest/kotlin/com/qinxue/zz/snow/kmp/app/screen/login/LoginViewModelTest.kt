@@ -1,7 +1,7 @@
 package com.qinxue.zz.snow.kmp.app.screen.login
 
-import com.qinxue.zz.snow.kmp.app.network.ApiError
-import com.qinxue.zz.snow.kmp.app.network.ApiResult
+import com.qinxue.zz.snow.kmp.app.network.base.ApiError
+import com.qinxue.zz.snow.kmp.app.network.base.ApiResult
 import com.qinxue.zz.snow.kmp.app.network.api.auth.AuthApi
 import com.qinxue.zz.snow.kmp.app.network.api.auth.LoginData
 import kotlinx.coroutines.Dispatchers

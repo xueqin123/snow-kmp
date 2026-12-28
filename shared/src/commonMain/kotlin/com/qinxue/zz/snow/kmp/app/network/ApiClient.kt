@@ -1,60 +1,53 @@
 package com.qinxue.zz.snow.kmp.app.network
 
-import io.ktor.client.HttpClient
-import io.ktor.client.call.NoTransformationFoundException
-import io.ktor.client.call.body
-import io.ktor.client.network.sockets.ConnectTimeoutException
-import io.ktor.client.network.sockets.SocketTimeoutException
-import io.ktor.client.plugins.HttpRequestTimeoutException
-import io.ktor.client.plugins.ResponseException
-import io.ktor.client.request.delete
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.parameter
-import io.ktor.client.request.patch
-import io.ktor.client.request.post
-import io.ktor.client.request.put
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.serialization.ContentConvertException
+import com.qinxue.zz.snow.kmp.app.log.SnowAppLog
+import com.qinxue.zz.snow.kmp.app.network.base.ApiError
+import com.qinxue.zz.snow.kmp.app.network.base.ApiResult
+import io.ktor.client.*
+import io.ktor.client.call.*
+import io.ktor.client.network.sockets.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.cookies.HttpCookies
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
+import io.ktor.serialization.*
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 
+object SnowApi : ApiClient(HttpClient {
+    expectSuccess = true
+    install(ContentNegotiation) { json() }
+    install(HttpCookies)
+    install(Logging) {
+        level = LogLevel.ALL
+        logger = object : Logger {
+            override fun log(message: String) {
+                SnowAppLog.d(message, tag = "HTTP")
+            }
+        }
+    }
+})
+
 /**
- * 基于 Ktor 的共享网络客户端。
- *
- * 用法：
- * ```
- * @Serializable
- * data class UserDto(val id: Long, val name: String)
- *
- * when (val result = SnowApi.get<UserDto>("v1/users/me")) {
- *     is ApiResult.Success -> print(result.data.name)
- *     is ApiResult.Failure -> print(result.error)
- * }
- * ```
- *
- * 鉴权头可以通过请求的 [headers] 传入；如果需要 token 刷新等能力，可使用
- * [SnowHttpClient.createHttpClient] 安装 Ktor Auth 插件后自行构造 [ApiClient]。
+ * 网络请求
  */
 open class ApiClient(
-    val httpClient: HttpClient,
-    baseUrl: String,
+    val httpClient: HttpClient
 ) {
-    @PublishedApi
-    internal val baseUrl: String = baseUrl.trimEnd('/')
+    val baseUrl: String = "https://www.qinzimo.cn/api/"
 
     suspend inline fun <reified T> get(
         path: String,
         query: Map<String, String> = emptyMap(),
-        headers: Map<String, String> = emptyMap(),
     ): ApiResult<T> = safeApiCall {
-        httpClient.get(resolveUrl(path)) {
-            headers.forEach { (name, value) -> header(name, value) }
+        httpClient.get("$baseUrl/$path") {
             query.forEach { (name, value) -> parameter(name, value) }
         }
     }
@@ -63,10 +56,8 @@ open class ApiClient(
         path: String,
         body: Req,
         query: Map<String, String> = emptyMap(),
-        headers: Map<String, String> = emptyMap(),
     ): ApiResult<Res> = safeApiCall {
-        httpClient.post(resolveUrl(path)) {
-            headers.forEach { (name, value) -> header(name, value) }
+        httpClient.post("$baseUrl/$path") {
             query.forEach { (name, value) -> parameter(name, value) }
             contentType(ContentType.Application.Json)
             setBody(body)
@@ -77,10 +68,8 @@ open class ApiClient(
         path: String,
         body: Req,
         query: Map<String, String> = emptyMap(),
-        headers: Map<String, String> = emptyMap(),
     ): ApiResult<Res> = safeApiCall {
-        httpClient.put(resolveUrl(path)) {
-            headers.forEach { (name, value) -> header(name, value) }
+        httpClient.put("$baseUrl/$path") {
             query.forEach { (name, value) -> parameter(name, value) }
             contentType(ContentType.Application.Json)
             setBody(body)
@@ -91,10 +80,8 @@ open class ApiClient(
         path: String,
         body: Req,
         query: Map<String, String> = emptyMap(),
-        headers: Map<String, String> = emptyMap(),
     ): ApiResult<Res> = safeApiCall {
-        httpClient.patch(resolveUrl(path)) {
-            headers.forEach { (name, value) -> header(name, value) }
+        httpClient.patch("$baseUrl/$path") {
             query.forEach { (name, value) -> parameter(name, value) }
             contentType(ContentType.Application.Json)
             setBody(body)
@@ -104,32 +91,13 @@ open class ApiClient(
     suspend inline fun <reified T> delete(
         path: String,
         query: Map<String, String> = emptyMap(),
-        headers: Map<String, String> = emptyMap(),
     ): ApiResult<T> = safeApiCall {
-        httpClient.delete(resolveUrl(path)) {
-            headers.forEach { (name, value) -> header(name, value) }
+        httpClient.delete("$baseUrl/$path") {
             query.forEach { (name, value) -> parameter(name, value) }
         }
     }
-
-    @PublishedApi
-    internal fun resolveUrl(path: String): String {
-        if (path.startsWith("http://") || path.startsWith("https://")) return path
-        val normalized = path.trimStart('/')
-        return if (normalized.isEmpty()) "$baseUrl/" else "$baseUrl/$normalized"
-    }
 }
 
-/** 使用全局 HttpClient 与 [NetworkConfig.BASE_URL] 的默认客户端。 */
-object SnowApi : ApiClient(SnowHttpClient.instance, NetworkConfig.BASE_URL)
-
-@PublishedApi
-internal const val MAX_ERROR_BODY_LENGTH: Int = 1000
-
-/**
- * 执行请求并把 Ktor 异常转换成 [ApiResult.Failure]。
- * 协程取消（[CancellationException]）会继续向上抛出，不会被当作业务失败吞掉。
- */
 @PublishedApi
 internal suspend inline fun <reified T> safeApiCall(
     crossinline request: suspend () -> HttpResponse,
@@ -155,7 +123,7 @@ internal suspend inline fun <reified T> safeApiCall(
         ApiError.Http(
             statusCode = e.response.status.value,
             statusDescription = e.response.status.description,
-            body = errorBody?.take(MAX_ERROR_BODY_LENGTH),
+            body = errorBody?.take(1000),
         ),
     )
 } catch (e: HttpRequestTimeoutException) {

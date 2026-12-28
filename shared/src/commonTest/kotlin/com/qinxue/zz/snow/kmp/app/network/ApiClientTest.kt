@@ -1,5 +1,7 @@
 package com.qinxue.zz.snow.kmp.app.network
 
+import com.qinxue.zz.snow.kmp.app.network.base.ApiError
+import com.qinxue.zz.snow.kmp.app.network.base.ApiResult
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope

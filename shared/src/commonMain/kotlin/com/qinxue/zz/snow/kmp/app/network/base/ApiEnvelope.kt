@@ -1,4 +1,4 @@
-package com.qinxue.zz.snow.kmp.app.network
+package com.qinxue.zz.snow.kmp.app.network.base
 
 import kotlinx.serialization.Serializable
 

@@ -1,8 +1,8 @@
 package com.qinxue.zz.snow.kmp.app.network.api.auth
 
 import com.qinxue.zz.snow.kmp.app.network.ApiClient
-import com.qinxue.zz.snow.kmp.app.network.ApiError
-import com.qinxue.zz.snow.kmp.app.network.ApiResult
+import com.qinxue.zz.snow.kmp.app.network.base.ApiError
+import com.qinxue.zz.snow.kmp.app.network.base.ApiResult
 import com.qinxue.zz.snow.kmp.app.network.installSnowDefaults
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
