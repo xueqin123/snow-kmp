@@ -7,46 +7,46 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
 
-@Serializable
-data object ImsdkHomeRoute : NavKey
+
+//-------------------------app----------------------
 
 @Serializable
-data object HomeRoute : NavKey
+data object DebugNavKey : NavKey
+
+@Serializable
+data object LoginNavKey : NavKey
+
+@Serializable
+data object LoginRegisterNavKey : NavKey
+
+@Serializable
+data object HomNavKey : NavKey
+
 
 /**
- * 登录页面
+ * app 层开始
  */
-@Serializable
-data object LoginRoute : NavKey
-
-/**
- * 注册页面
- */
-@Serializable
-data object LoginRegisterRoute : NavKey
-
-//ios 需要显式
-val ImsdkUISerializersModule: SerializersModule = SerializersModule {
+val AppModule = SerializersModule {
     polymorphic(NavKey::class) {
-        subclass(ImsdkHomeRoute::class, ImsdkHomeRoute.serializer())
+        subclass(LoginNavKey::class, LoginNavKey.serializer())
+        subclass(LoginRegisterNavKey::class, LoginRegisterNavKey.serializer())
+        subclass(DebugNavKey::class, DebugNavKey.serializer())
+        subclass(HomNavKey::class, HomNavKey.serializer())
     }
 }
 
-val HomeSerializersModule: SerializersModule = SerializersModule {
+//-------------------------imsdkUI----------------------
+@Serializable
+data object ImsdkHomeNavKey : NavKey
+
+val IMUIModule: SerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
-        subclass(HomeRoute::class, HomeRoute.serializer())
-    }
-}
-val LoginScreenModule = SerializersModule {
-    polymorphic(NavKey::class) {
-        subclass(LoginRoute::class, LoginRoute.serializer())
-        subclass(LoginRegisterRoute::class, LoginRegisterRoute.serializer())
+        subclass(ImsdkHomeNavKey::class, ImsdkHomeNavKey.serializer())
     }
 }
 
 val IMNavConfig = SavedStateConfiguration {
-    serializersModule = (HomeSerializersModule
-            + ImsdkUISerializersModule
-            + LoginScreenModule)
+    serializersModule = (AppModule
+            + IMUIModule)
 }
 

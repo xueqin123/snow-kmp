@@ -69,6 +69,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ktor.client.logging)
             implementation(libs.navigation3.ui)
+            implementation(libs.multiplatform.settings.no.arg)
             api(project(":imsdkUI"))
             implementation(project(":imsdkUICommon"))
         }

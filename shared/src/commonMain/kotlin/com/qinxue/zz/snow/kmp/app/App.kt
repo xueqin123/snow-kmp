@@ -13,14 +13,14 @@ import com.qinxue.zz.snow.kmp.app.modules.IMRouterManager
 import com.qinxue.zz.snow.kmp.imsdk.ui.SnowIMUIClient
 import com.qinxue.zz.snow.kmp.imsdk.ui.common.moudle.RouteContext
 import com.qinxue.zz.snow.kmp.imsdk.ui.common.navigation.IMNavConfig
-import com.qinxue.zz.snow.kmp.imsdk.ui.common.navigation.LoginRoute
+import com.qinxue.zz.snow.kmp.imsdk.ui.common.navigation.LoginNavKey
 
 
 @Composable
 fun App(appContext: SnowAppContext) {
     init(appContext)
     MaterialTheme {
-        val backStack = rememberNavBackStack(IMNavConfig, LoginRoute)
+        val backStack = rememberNavBackStack(IMNavConfig, LoginNavKey)
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },

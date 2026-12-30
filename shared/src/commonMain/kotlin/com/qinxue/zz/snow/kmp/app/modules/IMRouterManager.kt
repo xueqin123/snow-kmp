@@ -1,7 +1,6 @@
 package com.qinxue.zz.snow.kmp.app.modules
 
-import com.qinxue.zz.snow.kmp.imsdk.ui.SnowIMUIClient
-import com.qinxue.zz.snow.kmp.imsdk.ui.SnowIMUIContext
+import com.qinxue.zz.snow.kmp.app.screen.AppRouteModule
 import com.qinxue.zz.snow.kmp.imsdk.ui.common.moudle.IMRouteAble
 import com.qinxue.zz.snow.kmp.imsdk.ui.common.moudle.RouteContext
 import com.qinxue.zz.snow.kmp.imsdk.ui.route.IMUIRouter
